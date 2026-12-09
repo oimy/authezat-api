@@ -6,7 +6,7 @@ import soia.authezat.infra.database.dolphin.base.BaseEntity
 import java.time.LocalDateTime
 
 @Entity
-@Table(name = "sessions")
+@Table(name = "session")
 class SessionEntity(
     @JoinColumn(updatable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

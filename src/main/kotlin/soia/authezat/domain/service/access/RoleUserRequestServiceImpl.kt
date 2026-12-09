@@ -4,13 +4,14 @@ import jakarta.persistence.EntityNotFoundException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import soia.authezat.domain.service.access.values.FetchedRoleUserRequest
 import soia.authezat.domain.service.access.values.RoleUserRequest
-import soia.authezat.domain.service.access.values.RoleUserRequestFetchUser
 import soia.authezat.infra.database.dolphin.access.*
 import soia.authezat.infra.database.dolphin.access.enums.RoleUserAccessType
 import soia.authezat.infra.database.dolphin.account.UserEntity
 import soia.authezat.infra.database.dolphin.account.UserRepository
 import soia.authezat.infra.database.dolphin.base.enums.RequestStatus
+import java.util.UUID
 
 @Service
 class RoleUserRequestServiceImpl(
@@ -22,10 +23,10 @@ class RoleUserRequestServiceImpl(
     RoleUserRequestService {
 
     @Transactional
-    override fun save(roleSrl: Long, accessType: RoleUserAccessType, content: String, createdBy: String) {
+    override fun save(roleSrl: Long, accessType: RoleUserAccessType, content: String, createdBy: UUID) {
         val roleEntity: RoleEntity = roleRepository.findByIdOrNull(roleSrl)
             ?: throw EntityNotFoundException()
-        val userEntity: UserEntity = userRepository.findByUsername(createdBy)
+        val userEntity: UserEntity = userRepository.findByUuid(createdBy)
             ?: throw EntityNotFoundException()
         val requestEntity = RoleUserRequestEntity(
             role = roleEntity,
@@ -39,30 +40,30 @@ class RoleUserRequestServiceImpl(
     @Transactional(readOnly = true)
     override fun findAllByStatusInAndCreatedBy(
         statuses: Collection<RequestStatus>,
-        accessedBy: String,
+        createdBy: UUID
     ): List<RoleUserRequest> =
-        roleUserRequestRepository.findAllByStatusInAndCreatedBy(statuses = statuses, username = accessedBy)
+        roleUserRequestRepository.findAllByStatusInAndCreatedBy(statuses = statuses, createdBy = createdBy)
             .map { RoleUserRequest(it) }
 
     @Transactional(readOnly = true)
-    override fun findAllByRoleInAndStatusFetchUser(
+    override fun findAllByStatusFetchUser(
         status: RequestStatus,
-        accessedBy: String,
-    ): List<RoleUserRequestFetchUser> {
-        val roleEntities: List<RoleEntity> = roleRepository.findAllByUsername(accessedBy)
+        accessedBy: UUID,
+    ): List<FetchedRoleUserRequest> {
+        val roleEntities: List<RoleEntity> = roleRepository.findAllByUserUUID(accessedBy)
         if (roleEntities.isEmpty()) {
             return emptyList()
         }
 
         return roleUserRequestRepository.findAllByStatusAndRoleInFetchUser(status = status, roles = roleEntities)
-            .map { RoleUserRequestFetchUser(it) }
+            .map { FetchedRoleUserRequest(it) }
     }
 
     @Transactional
-    override fun accept(requestSrl: Long, acceptedBy: String) {
-        val requestEntity = roleUserRequestRepository.findByIdOrNull(requestSrl)
+    override fun accept(srl: Long, acceptedBy: UUID) {
+        val requestEntity = roleUserRequestRepository.findByIdOrNull(srl)
             ?: throw EntityNotFoundException()
-        require(roleRepository.existsBySrlAndUsername(requestEntity.role.srl, acceptedBy))
+        require(roleRepository.existsBySrlAndUserUUID(srl = requestEntity.role.srl, uuid = acceptedBy))
 
         val roleUserRelationEntity = RoleUserRelationEntity(role = requestEntity.role, user = requestEntity.user)
         roleUserRelationRepository.save(roleUserRelationEntity)
@@ -70,19 +71,19 @@ class RoleUserRequestServiceImpl(
     }
 
     @Transactional
-    override fun reject(requestSrl: Long, reason: String, rejectedBy: String) {
-        val requestEntity = roleUserRequestRepository.findByIdOrNull(requestSrl)
+    override fun reject(srl: Long, reason: String, rejectedBy: UUID) {
+        val requestEntity = roleUserRequestRepository.findByIdOrNull(srl)
             ?: throw EntityNotFoundException()
-        require(roleRepository.existsBySrlAndUsername(requestEntity.role.srl, rejectedBy))
+        require(roleRepository.existsBySrlAndUserUUID(srl = requestEntity.role.srl, uuid = rejectedBy))
 
         requestEntity.reject(reason)
     }
 
     @Transactional
-    override fun delete(requestSrl: Long, deletedBy: String) {
-        val requestEntity = roleUserRequestRepository.findByIdOrNull(requestSrl)
+    override fun delete(srl: Long, deletedBy: UUID) {
+        val requestEntity = roleUserRequestRepository.findByIdOrNull(srl)
             ?: throw EntityNotFoundException()
-        require(roleRepository.existsBySrlAndUsername(requestEntity.role.srl, deletedBy))
+        require(roleRepository.existsBySrlAndUserUUID(srl = requestEntity.role.srl, uuid = deletedBy))
         require(requestEntity.status != RequestStatus.APPROVE) { "can't delete request which is already approved" }
 
         roleUserRequestRepository.delete(requestEntity)

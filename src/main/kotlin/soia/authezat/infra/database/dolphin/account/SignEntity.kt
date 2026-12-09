@@ -7,7 +7,7 @@ import jakarta.persistence.Table
 import soia.authezat.infra.database.dolphin.base.BaseEntity
 
 @Entity
-@Table(name = "signs")
+@Table(name = "sign")
 class SignEntity(
     var username: String,
 

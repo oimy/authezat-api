@@ -31,7 +31,7 @@ class EndpointServiceImplTest(
             val givenServerSrl: Long = serverEntities[0].srl
 
             // when
-            val actualEndpoints: List<Endpoint> = endpointService.findAllByServerSrl(givenServerSrl)
+            val actualEndpoints: List<Endpoint> = endpointService.findAllByServerSrlFetchRole(givenServerSrl)
 
             // then
             val expectEndpointSize = 2
@@ -46,7 +46,7 @@ class EndpointServiceImplTest(
 
             // when & then
             assertThrows<EntityNotFoundException> {
-                endpointService.findAllByServerSrl(givenServerSrl)
+                endpointService.findAllByServerSrlFetchRole(givenServerSrl)
             }
         }
     }

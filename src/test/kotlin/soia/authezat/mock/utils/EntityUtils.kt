@@ -5,12 +5,13 @@ import soia.authezat.infra.database.dolphin.base.Entity
 import soia.authezat.infra.database.dolphin.base.ImmutableBaseEntity
 import java.lang.reflect.Field
 import java.time.LocalDateTime
+import java.util.*
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.jvm.javaField
 
 fun <T : ImmutableBaseEntity> T.commit(
-    createdBy: String = "created-by",
+    createdBy: UUID = UUID.randomUUID(),
     createdAt: LocalDateTime = LocalDateTime.now()
 ): T {
     this.setSrl(srl)
@@ -23,9 +24,9 @@ fun <T : ImmutableBaseEntity> T.commit(
 
 fun <T : BaseEntity> T.commit(
     srl: Long,
-    createdBy: String = "created-by",
+    createdBy: UUID = UUID.randomUUID(),
     createdAt: LocalDateTime = LocalDateTime.now(),
-    modifiedBy: String = "modified-by",
+    modifiedBy: UUID = UUID.randomUUID(),
     modifiedAt: LocalDateTime = LocalDateTime.now()
 ): T {
     this.setSrl(srl)

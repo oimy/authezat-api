@@ -4,13 +4,16 @@ import jakarta.persistence.*
 import soia.authezat.infra.database.dolphin.access.RoleUserRelationEntity
 import soia.authezat.infra.database.dolphin.base.BaseEntity
 import soia.authezat.infra.database.dolphin.session.SessionEntity
+import java.util.UUID
 
 @Entity
-@Table(name = "users")
+@Table(name = "user")
 class UserEntity(
     @JoinColumn(nullable = false, updatable = false)
     @OneToOne(cascade = [(CascadeType.ALL)], fetch = FetchType.LAZY)
     var sign: SignEntity,
+
+    val uuid: UUID = UUID.randomUUID(),
 
     var name: String,
 

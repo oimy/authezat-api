@@ -9,6 +9,7 @@ import soia.authezat.infra.database.dolphin.access.RoleRepository
 import soia.authezat.infra.database.dolphin.access.RoleUserRelationEntity
 import soia.authezat.infra.database.dolphin.access.RoleUserRelationRepository
 import soia.authezat.infra.database.dolphin.account.UserRepository
+import java.util.*
 
 @Service
 class RoleServiceImpl(
@@ -19,8 +20,8 @@ class RoleServiceImpl(
     RoleService {
 
     @Transactional
-    override fun save(name: String, createdBy: String) {
-        val user = userRepository.findByUsername(createdBy)
+    override fun save(name: String, createdBy: UUID) {
+        val user = userRepository.findByUuid(createdBy)
             ?: throw EntityNotFoundException()
         val role = RoleEntity(name = name.uppercase())
         val savedRole: RoleEntity = roleRepository.save(role)
@@ -33,7 +34,15 @@ class RoleServiceImpl(
         roleRepository.findAll().map { Role(role = it) }
 
     @Transactional(readOnly = true)
-    override fun findAll(accessedBy: String): List<Role> =
-        roleRepository.findAllByUsername(username = accessedBy).map { Role(role = it) }
+    override fun findAll(accessedBy: UUID): List<Role> =
+        roleRepository.findAllByUserUUID(uuid = accessedBy).map { Role(role = it) }
+
+    @Transactional(readOnly = true)
+    override fun findAllByUserSrl(userSrl: Long): List<Role> =
+        roleRepository.findAllByUserSrl(userSrl = userSrl).map { Role(role = it) }
+
+    @Transactional(readOnly = true)
+    override fun findAllByApplicationSrl(applicationSrl: Long): List<Role> =
+        roleRepository.findAllByApplicationSrl(applicationSrl = applicationSrl).map { Role(role = it) }
 
 }

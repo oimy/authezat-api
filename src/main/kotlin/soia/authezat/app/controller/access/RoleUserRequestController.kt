@@ -1,13 +1,18 @@
 package soia.authezat.app.controller.access
 
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
+import jakarta.validation.constraints.Max
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import soia.authezat.app.controller.access.payloads.RoleUserRequestFetchUserPayload
 import soia.authezat.app.controller.access.payloads.RoleUserRequestPayload
 import soia.authezat.app.controller.access.payloads.RoleUserRequestSavePayload
 import soia.authezat.domain.service.access.RoleUserRequestService
-import soia.authezat.infra.database.configuration.auditor.annotations.*
+import soia.authezat.infra.database.auditor.annotations.Audited
+import soia.authezat.infra.database.auditor.annotations.AuditedBy
 import soia.authezat.infra.database.dolphin.base.enums.RequestStatus
+import java.util.*
 
 @RestController
 @RequestMapping("/access/roles")
@@ -16,12 +21,14 @@ class RoleUserRequestController(
     private val roleUserRequestService: RoleUserRequestService,
 ) {
 
+    @Operation(summary = "request a role", description = "request access to a role")
     @PostMapping("/{roleSrl}/requests")
-    @AuditCreatedBy
+    @Audited
     fun save(
+        @Parameter(description = "role serial number")
         @PathVariable roleSrl: Long,
         @RequestBody roleSave: RoleUserRequestSavePayload,
-        @Audited createdBy: String,
+        @AuditedBy createdBy: UUID,
     ) =
         roleUserRequestService.save(
             roleSrl = roleSrl,
@@ -30,13 +37,15 @@ class RoleUserRequestController(
             createdBy = createdBy
         )
 
+    @Operation(summary = "get outbound requests", description = "get role access requests sent by current user")
     @GetMapping("/requests/outbound")
-    @AuditAccessedBy
+    @Audited
     fun getOutboundRequests(
+        @Parameter(description = "request statuses for search, multiple values can be provided separated by comma")
         @RequestParam statuses: Set<RequestStatus>,
-        @Audited accessedBy: String,
+        @AuditedBy createdBy: UUID,
     ): List<RoleUserRequestPayload> =
-        roleUserRequestService.findAllByStatusInAndCreatedBy(statuses = statuses, accessedBy = accessedBy)
+        roleUserRequestService.findAllByStatusInAndCreatedBy(statuses = statuses, createdBy = createdBy)
             .map {
                 RoleUserRequestPayload(
                     srl = it.srl,
@@ -48,13 +57,15 @@ class RoleUserRequestController(
                 )
             }
 
+    @Operation(summary = "get inbound requests", description = "get role access requests received by current user (as an approver)")
     @GetMapping("/requests/inbound")
-    @AuditAccessedBy
+    @Audited
     fun getInboundRequests(
+        @Parameter(description = "request status for search")
         @RequestParam status: RequestStatus,
-        @Audited accessedBy: String,
+        @AuditedBy accessedBy: UUID,
     ): List<RoleUserRequestFetchUserPayload> =
-        roleUserRequestService.findAllByRoleInAndStatusFetchUser(status = status, accessedBy = accessedBy)
+        roleUserRequestService.findAllByStatusFetchUser(status = status, accessedBy = accessedBy)
             .map {
                 RoleUserRequestFetchUserPayload(
                     srl = it.srl,
@@ -67,29 +78,33 @@ class RoleUserRequestController(
                 )
             }
 
+    @Operation(summary = "approve a request", description = "approve a role access request")
     @PatchMapping("/requests/{requestSrl}/approve")
-    @AuditModifiedBy
+    @Audited
     fun accept(
         @PathVariable requestSrl: Long,
-        @Audited acceptedBy: String,
+        @AuditedBy acceptedBy: UUID,
     ) =
-        roleUserRequestService.accept(requestSrl = requestSrl, acceptedBy = acceptedBy)
+        roleUserRequestService.accept(srl = requestSrl, acceptedBy = acceptedBy)
 
+    @Operation(summary = "reject a request", description = "reject a role access request")
     @PatchMapping("/requests/{requestSrl}/reject")
-    @AuditModifiedBy
+    @Audited
     fun reject(
         @PathVariable requestSrl: Long,
-        @RequestParam reason: String,
-        @Audited rejectedBy: String,
+        @Parameter(description = "rejected reason")
+        @RequestParam @Max(255) reason: String,
+        @AuditedBy rejectedBy: UUID,
     ) =
-        roleUserRequestService.reject(requestSrl = requestSrl, reason = reason, rejectedBy = rejectedBy)
+        roleUserRequestService.reject(srl = requestSrl, reason = reason, rejectedBy = rejectedBy)
 
+    @Operation(summary = "delete a request", description = "delete a role access request")
     @DeleteMapping("/requests/{requestSrl}")
-    @AuditDeletedBy
+    @Audited
     fun delete(
         @PathVariable requestSrl: Long,
-        @Audited deletedBy: String,
+        @AuditedBy deletedBy: UUID,
     ) =
-        roleUserRequestService.delete(requestSrl = requestSrl, deletedBy = deletedBy)
+        roleUserRequestService.delete(srl = requestSrl, deletedBy = deletedBy)
 
 }

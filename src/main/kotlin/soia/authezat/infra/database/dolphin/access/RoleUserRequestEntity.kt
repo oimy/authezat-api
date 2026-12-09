@@ -6,7 +6,7 @@ import soia.authezat.infra.database.dolphin.account.UserEntity
 import soia.authezat.infra.database.dolphin.base.RequestBaseEntity
 
 @Entity
-@Table(name = "role_user_requests")
+@Table(name = "role_user_request")
 class RoleUserRequestEntity(
     @JoinColumn(nullable = false, updatable = false)
     @ManyToOne(optional = false)

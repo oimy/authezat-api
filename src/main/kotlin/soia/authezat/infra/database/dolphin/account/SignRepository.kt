@@ -5,7 +5,14 @@ import org.springframework.data.jpa.repository.Query
 
 interface SignRepository : JpaRepository<SignEntity, Long> {
 
-    @Query("SELECT s FROM SignEntity s JOIN FETCH s.user WHERE s.username = :username AND s.password = :password")
-    fun findByUsernameAndPassword(username: String, password: String): SignEntity?
+    @Query(
+        """
+        select s
+        from SignEntity s
+        join fetch s.user
+        where s.username = :username
+    """
+    )
+    fun findByUsernameFetchUser(username: String): SignEntity?
 
 }

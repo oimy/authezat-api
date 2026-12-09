@@ -1,6 +1,10 @@
+# Agents
+.junie/
+.agents/
+
 # Local files
-requests/
-kubernetes/
+.request/
+.kubernetes/
 
 # Build files
 /target/

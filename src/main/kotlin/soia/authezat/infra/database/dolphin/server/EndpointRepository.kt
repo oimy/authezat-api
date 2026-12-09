@@ -8,6 +8,15 @@ interface EndpointRepository : JpaRepository<EndpointEntity, Long> {
 
     fun findAllByServer(server: ServerEntity): List<EndpointEntity>
 
+    @Query("""
+        select e
+        from EndpointEntity e
+        left join fetch e.roleRelations rr 
+        left join fetch rr.role
+        where e.server = :server
+    """)
+    fun findAllByServerFetchRole(server: ServerEntity): List<EndpointEntity>
+
     @Query(
         """
         select e

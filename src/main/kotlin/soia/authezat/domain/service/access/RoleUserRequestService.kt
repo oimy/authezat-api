@@ -1,22 +1,23 @@
 package soia.authezat.domain.service.access
 
+import soia.authezat.domain.service.access.values.FetchedRoleUserRequest
 import soia.authezat.domain.service.access.values.RoleUserRequest
-import soia.authezat.domain.service.access.values.RoleUserRequestFetchUser
 import soia.authezat.infra.database.dolphin.access.enums.RoleUserAccessType
 import soia.authezat.infra.database.dolphin.base.enums.RequestStatus
+import java.util.UUID
 
 interface RoleUserRequestService {
 
-    fun save(roleSrl: Long, accessType: RoleUserAccessType, content: String, createdBy: String)
+    fun save(roleSrl: Long, accessType: RoleUserAccessType, content: String, createdBy: UUID)
 
-    fun findAllByStatusInAndCreatedBy(statuses: Collection<RequestStatus>, accessedBy: String): List<RoleUserRequest>
+    fun findAllByStatusInAndCreatedBy(statuses: Collection<RequestStatus>, createdBy: UUID): List<RoleUserRequest>
 
-    fun findAllByRoleInAndStatusFetchUser(status: RequestStatus, accessedBy: String): List<RoleUserRequestFetchUser>
+    fun findAllByStatusFetchUser(status: RequestStatus, accessedBy: UUID): List<FetchedRoleUserRequest>
 
-    fun accept(requestSrl: Long, acceptedBy: String)
+    fun accept(srl: Long, acceptedBy: UUID)
 
-    fun reject(requestSrl: Long, reason: String, rejectedBy: String)
+    fun reject(srl: Long, reason: String, rejectedBy: UUID)
 
-    fun delete(requestSrl: Long, deletedBy: String)
+    fun delete(srl: Long, deletedBy: UUID)
 
 }

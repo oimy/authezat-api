@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import soia.authezat.infra.database.dolphin.account.UserEntity
 import soia.authezat.infra.database.dolphin.server.ServerEntity
+import java.util.UUID
 
 interface RoleRepository : JpaRepository<RoleEntity, Long> {
 
@@ -22,20 +23,36 @@ interface RoleRepository : JpaRepository<RoleEntity, Long> {
         from RoleEntity r
         inner join r.userRelations ur
         inner join ur.user u
-        inner join u.sign s
-        where s.username = :username 
+        where u.uuid = :uuid
     """)
-    fun existsBySrlAndUsername(srl: Long, username: String): Boolean
+    fun existsBySrlAndUserUUID(srl: Long, uuid: UUID): Boolean
 
     @Query("""
         select r
         from RoleEntity r
         inner join r.userRelations ur
         inner join ur.user u
-        inner join u.sign s
-        where s.username = :username
+        where u.uuid = :uuid
     """)
-    fun findAllByUsername(username: String): List<RoleEntity>
+    fun findAllByUserUUID(uuid: UUID): List<RoleEntity>
+
+    @Query("""
+        select r
+        from RoleEntity r
+        inner join r.userRelations ur
+        inner join ur.user u
+        where u.srl = :userSrl
+    """)
+    fun findAllByUserSrl(userSrl: Long): List<RoleEntity>
+
+    @Query("""
+        select r
+        from RoleEntity r
+        inner join r.applicationRelations ar
+        inner join ar.application a
+        where a.srl = :applicationSrl
+    """)
+    fun findAllByApplicationSrl(applicationSrl: Long): List<RoleEntity>
 
     fun findByName(name: String): RoleEntity?
 

@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 
 interface SessionService {
 
-    fun clearAndSave(userSrl: Long, sessionKey: String, expiredAt: LocalDateTime): Session
+    fun clearAndSave(userSrl: Long, expiredAt: LocalDateTime): Session
 
     fun findBySessionKey(key: String): Session
 

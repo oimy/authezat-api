@@ -2,6 +2,7 @@ package soia.authezat.infra.database.dolphin.account
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import java.util.UUID
 
 interface UserRepository : JpaRepository<UserEntity, Long> {
 
@@ -10,10 +11,10 @@ interface UserRepository : JpaRepository<UserEntity, Long> {
         select u 
         from UserEntity u 
         left join fetch u.sessions 
-        where u.srl = :id
+        where u.srl = :srl
         """
     )
-    fun findByIdOrNullFetchSession(id: Long): UserEntity?
+    fun findByIdOrNullFetchSession(srl: Long): UserEntity?
 
     @Query(
         """
@@ -21,19 +22,11 @@ interface UserRepository : JpaRepository<UserEntity, Long> {
         from UserEntity u 
         left join fetch u.roleRelations rr 
         left join fetch rr.role 
-        where u.srl = :id
+        where u.srl = :srl
         """
     )
-    fun findByIdOrNullFetchRole(id: Long): UserEntity?
+    fun findByIdOrNullFetchRole(srl: Long): UserEntity?
 
-    @Query(
-        """
-        select u
-        from UserEntity u
-        inner join u.sign s
-        where s.username = :username
-    """
-    )
-    fun findByUsername(username: String): UserEntity?
+    fun findByUuid(uuid: UUID): UserEntity?
 
 }

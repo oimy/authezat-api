@@ -5,19 +5,28 @@ spring:
     username: authezat_api
     password: 1234
 
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+
   jpa:
-    show-sql: true
     properties:
       hibernate:
+        show_sql: true
         format_sql: true
         highlight_sql: true
 
 logging:
   level:
-    org:
-      springframework:
-        web: debug
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.springframework.web: DEBUG
 
 springdoc:
   api-docs:
     enabled: true
+
+server:
+  port: 8000
+
+asvault:
+  url: https://localhost:31301

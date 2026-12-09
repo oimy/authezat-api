@@ -9,7 +9,7 @@ import soia.authezat.infra.database.dolphin.base.ImmutableBaseEntity
 
 
 @Entity
-@Table(name = "role_user_relations")
+@Table(name = "role_user_relation")
 class RoleUserRelationEntity(
     @JoinColumn(nullable = false, updatable = false)
     @ManyToOne(optional = false)

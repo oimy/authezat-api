@@ -3,6 +3,7 @@ package soia.authezat.domain.service.session
 import jakarta.persistence.EntityNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import soia.authezat.domain.service.session.utils.RandomStringGenerator
 import soia.authezat.domain.service.session.values.Session
 import soia.authezat.infra.database.dolphin.account.UserEntity
 import soia.authezat.infra.database.dolphin.account.UserRepository
@@ -17,8 +18,13 @@ class SessionServiceImpl(
 ) :
     SessionService {
 
+    companion object {
+        private val SESSION_KEY_GENERATOR = RandomStringGenerator()
+        private const val SESSION_KEY_LENGTH = 64
+    }
+
     @Transactional
-    override fun clearAndSave(userSrl: Long, sessionKey: String, expiredAt: LocalDateTime): Session {
+    override fun clearAndSave(userSrl: Long, expiredAt: LocalDateTime): Session {
         val userEntity: UserEntity = userRepository.findByIdOrNullFetchSession(userSrl)
             ?: throw EntityNotFoundException()
 
@@ -26,7 +32,8 @@ class SessionServiceImpl(
         userRepository.save(userEntity)
         userRepository.flush()
 
-        val sessionEntity = SessionEntity(user = userEntity, sessionKey = sessionKey, expiredAt = expiredAt)
+        val newSessionKey = SESSION_KEY_GENERATOR.generate(SESSION_KEY_LENGTH)
+        val sessionEntity = SessionEntity(user = userEntity, sessionKey = newSessionKey, expiredAt = expiredAt)
         val savedSessionEntity = sessionRepository.save(sessionEntity)
         userEntity.sessions.add(savedSessionEntity)
         return Session(savedSessionEntity)

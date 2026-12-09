@@ -9,7 +9,7 @@ import soia.authezat.infra.database.dolphin.server.EndpointEntity
 
 
 @Entity
-@Table(name = "role_endpoint_relations")
+@Table(name = "role_endpoint_relation")
 class RoleEndpointRelationEntity(
     @JoinColumn(nullable = false, updatable = false)
     @ManyToOne(optional = false)

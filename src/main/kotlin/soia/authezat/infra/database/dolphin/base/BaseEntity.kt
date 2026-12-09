@@ -5,6 +5,7 @@ import org.springframework.data.annotation.CreatedBy
 import org.springframework.data.annotation.LastModifiedBy
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.LocalDateTime
+import java.util.*
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener::class)
@@ -17,10 +18,10 @@ abstract class BaseEntity(
 
     @CreatedBy
     @Column(updatable = false)
-    lateinit var createdBy: String
+    lateinit var createdBy: UUID
 
     @LastModifiedBy
-    lateinit var modifiedBy: String
+    lateinit var modifiedBy: UUID
 
     lateinit var createdAt: LocalDateTime
     lateinit var modifiedAt: LocalDateTime
