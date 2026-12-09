@@ -6,11 +6,6 @@
 .request/
 .kubernetes/
 
-# Build files
-/target/
-/build/
-!gradle/wrapper/gradle-wrapper.jar
-
 # Gradle
 .gradle
 build/
@@ -57,3 +52,8 @@ reports/
 *.swp
 *.tmp
 *.bak
+
+# Build files
+/target/
+/build/
+!gradle/wrapper/gradle-wrapper.jar
