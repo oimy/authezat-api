@@ -8,14 +8,14 @@
     <logger name="java.rmi" level="OFF"/>
 
     <springProfile name="local">
-        <logger name="com.gyeongcheon" level="DEBUG"/>
+        <logger name="soia.authezat" level="DEBUG"/>
 
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
         </root>
     </springProfile>
 
-    <springProfile name="prod">
+    <springProfile name="production">
         <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
             <file>logs/app.log</file>
             <encoder>
@@ -30,7 +30,7 @@
             </rollingPolicy>
         </appender>
 
-        <logger name="com.gyeongcheon" level="INFO"/>
+        <logger name="soia.authezat" level="INFO"/>
 
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
