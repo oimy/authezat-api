@@ -1,7 +1,7 @@
 FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /app
 COPY . .
-RUN ./gradlew clean build -x test && ls -la /app/build/libs
+RUN ./gradlew clean build -x test
 
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
