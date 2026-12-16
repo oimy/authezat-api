@@ -1,7 +1,7 @@
-package soia.authezat.domain.log
+package soia.authezat.infra.log
 
 import org.slf4j.Logger
-import soia.authezat.domain.log.Logger as InternalLogger
+import soia.authezat.infra.log.Logger as InternalLogger
 
 class SimpleLogger(private val logger: Logger) : InternalLogger {
 

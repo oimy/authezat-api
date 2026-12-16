@@ -19,7 +19,7 @@ spring:
 logging:
   level:
     org.hibernate.orm.jdbc.bind: TRACE
-    org.springframework.web: DEBUG
+    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG
 
 springdoc:
   api-docs:
@@ -27,6 +27,3 @@ springdoc:
 
 server:
   port: 8000
-
-asvault:
-  url: https://localhost:31301

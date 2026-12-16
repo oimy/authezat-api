@@ -30,6 +30,7 @@
             </rollingPolicy>
         </appender>
 
+        <logger name="org.springframework.web.filter.CommonsRequestLoggingFilter" level="DEBUG"/>
         <logger name="soia.authezat" level="INFO"/>
 
         <root level="INFO">

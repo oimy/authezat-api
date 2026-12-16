@@ -1,4 +1,4 @@
-package soia.authezat.domain.log
+package soia.authezat.infra.log
 
 interface Logger {
 
