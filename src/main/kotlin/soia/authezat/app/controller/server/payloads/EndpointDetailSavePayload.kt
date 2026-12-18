@@ -4,8 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(description = "payload for saving endpoint detailed information")
 data class EndpointDetailSavePayload(
-    @Schema(description = "endpoint serial number")
-    val endpointSrl: Long,
     @Schema(description = "OpenAPI operation ID")
     val operationId: String,
     @Schema(description = "operation summary")

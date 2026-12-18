@@ -136,17 +136,22 @@ class EndpointServiceImpl(
         val roleEntity: RoleEntity = roleRepository.findByIdOrNull(roleSrl)
             ?: throw EntityNotFoundException()
         val relationEntity = RoleEndpointRelationEntity(role = roleEntity, endpoint = endpointEntity)
+
+        endpointEntity.modify()
         roleEndpointRelationRepository.save(relationEntity)
     }
 
     @Transactional
     override fun removeRole(srl: Long, roleSrl: Long, removedBy: UUID) {
         require(roleRepository.existsBySrlAndUserUUID(srl = roleSrl, uuid = removedBy))
-
         val relationEntity: RoleEndpointRelationEntity = roleEndpointRelationRepository
             .findByRoleSrlAndEndpointSrl(roleSrl = roleSrl, endpointSrl = srl)
             ?: throw EntityNotFoundException()
         roleEndpointRelationRepository.delete(relationEntity)
+
+        val endpointEntity: EndpointEntity = endpointRepository.findByIdOrNull(srl)
+            ?: throw EntityNotFoundException()
+        endpointEntity.modify()
     }
 
 }
