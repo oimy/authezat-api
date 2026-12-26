@@ -5,16 +5,24 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import soia.authezat.domain.service.server.values.Server
+import soia.authezat.infra.database.dolphin.access.RoleRepository
+import soia.authezat.infra.database.dolphin.access.RoleServerRelationRepository
+import soia.authezat.infra.database.dolphin.access.RoleUserRelationRepository
+import soia.authezat.infra.database.dolphin.account.UserRepository
 import soia.authezat.infra.database.dolphin.server.ServerEntity
 import soia.authezat.infra.database.dolphin.server.ServerRepository
 import soia.authezat.infra.database.dolphin.server.ServerRepositoryMock
-import java.time.LocalDateTime
+import soia.authezat.mock.utils.commit
 import kotlin.test.assertEquals
 
 @ExtendWith(MockitoExtension::class)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class ServerServiceImplTest(
-    @Mock private val serverRepository: ServerRepository,
+    @param:Mock private val serverRepository: ServerRepository,
+    @param:Mock private val userRepository: UserRepository,
+    @param:Mock private val roleRepository: RoleRepository,
+    @param:Mock private val roleServerRelationRepository: RoleServerRelationRepository,
+    @param:Mock private val roleUserRelationRepository: RoleUserRelationRepository,
 ) {
 
     @Test
@@ -31,15 +39,16 @@ class ServerServiceImplTest(
         assertEquals(expectServerCount, actualServers.size)
     }
 
-    private val serverService = ServerServiceImpl(serverRepository)
+    private val serverService = ServerServiceImpl(
+        serverRepository = serverRepository,
+        userRepository = userRepository,
+        roleRepository = roleRepository,
+        roleServerRelationRepository = roleServerRelationRepository,
+        roleUserRelationRepository = roleUserRelationRepository
+    )
 
     private val serverEntities = listOf(
-        ServerEntity(name = "server-0", url = "localhost-0:1234", version = 1).apply {
-            this.createdBy = "created-by-0"
-            this.createdAt = LocalDateTime.now()
-            this.modifiedBy = "modified-by-0"
-            this.modifiedAt = LocalDateTime.now()
-        }
+        ServerEntity(name = "server-0", url = "localhost-0:1234", version = 1).commit(srl = 1L)
     )
     private val serverRepositoryMock = ServerRepositoryMock(serverRepository, serverEntities)
 

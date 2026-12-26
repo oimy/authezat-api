@@ -12,9 +12,9 @@ class EndpointRepositoryMock(
 ) :
     CrudRepositoryMock<EndpointEntity>(repository, entities) {
 
-    fun findAllByServer() {
+    fun findAllByServerFetchRole() {
         whenever {
-            repository.findAllByServer(any())
+            repository.findAllByServerFetchRole(any())
         } answer { invocation ->
             val capturedServerEntity: ServerEntity = capture<ServerEntity>(position = 0).answer(invocation)
             this.entities.filter { it.server.srl == capturedServerEntity.srl }
