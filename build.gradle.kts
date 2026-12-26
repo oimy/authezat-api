@@ -74,8 +74,8 @@ tasks.test {
 }
 
 val coverageExcludePaths = listOf(
-    "**/*Application*",
-    "**/infra/configuration/**/*Configuration.class",
+    "**/AuthezatApplication*",
+    "**/infra/**/*Configuration.class",
     "**/infra/database/**",
     "**/app/controller/**",
     "**/domain/service/**/values/**"
