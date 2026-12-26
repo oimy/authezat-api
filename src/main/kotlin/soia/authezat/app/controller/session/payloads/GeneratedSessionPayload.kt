@@ -1,12 +1,14 @@
 package soia.authezat.app.controller.session.payloads
 
 import io.swagger.v3.oas.annotations.media.Schema
+import soia.authezat.infra.log.annotations.Masked
 import java.time.OffsetDateTime
 import java.util.UUID
 
 @Schema(description = "authenticated session information")
 data class GeneratedSessionPayload(
     @Schema(description = "session authentication key")
+    @Masked
     val sessionKey: String,
     @Schema(description = "session expiration time")
     val expiredAt: OffsetDateTime,

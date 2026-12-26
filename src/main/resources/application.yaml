@@ -1,3 +1,17 @@
 spring:
   application:
     name: authezat
+
+  # the banner and startup info are the same on every run. StartupLogListener logs the startup instead
+  main:
+    banner-mode: off
+    log-startup-info: false
+
+  # same as the default, but being explicit removes the warning on every startup
+  jpa:
+    open-in-view: true
+
+# same as the default, but being explicit removes the warning on every startup
+springdoc:
+  api-docs:
+    enabled: true

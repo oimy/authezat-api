@@ -14,6 +14,7 @@ import soia.authezat.domain.service.account.values.User
 import soia.authezat.domain.service.session.SessionService
 import soia.authezat.domain.service.session.values.Session
 import soia.authezat.infra.database.auditor.annotations.Audited
+import soia.authezat.infra.log.annotations.Masked
 import java.time.LocalDateTime
 
 @RestController
@@ -56,7 +57,7 @@ class SessionController(
     @GetMapping
     fun findBySessionKey(
         @Parameter(description = "session key")
-        @RequestParam sessionKey: String,
+        @RequestParam @Masked sessionKey: String,
     ): SessionPayload =
         sessionService.findBySessionKey(key = sessionKey).let {
             SessionPayload(sessionKey = it.sessionKey, expiredAt = it.expiredAt.asOffset())

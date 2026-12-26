@@ -19,7 +19,6 @@ spring:
 logging:
   level:
     org.hibernate.orm.jdbc.bind: TRACE
-    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG
 
 springdoc:
   api-docs:

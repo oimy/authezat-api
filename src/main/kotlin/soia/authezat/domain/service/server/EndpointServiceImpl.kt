@@ -127,12 +127,26 @@ class EndpointServiceImpl(
         return EndpointDetail(detailEntity)
     }
 
+    /**
+     * Adds the specified role to the endpoint identified by the given serial number.
+     *
+     * The user identified by [addedBy] must be associated with the role being added and must have
+     * access to the server that owns the endpoint. The endpoint and role must both exist.
+     *
+     * @param srl the serial number of the endpoint to which the role will be added
+     * @param roleSrl the serial number of the role to add to the endpoint
+     * @param addedBy the UUID of the user requesting the role addition
+     * @throws IllegalArgumentException if the requesting user is not associated with the role or the endpoint server
+     * @throws EntityNotFoundException if the endpoint or role cannot be found
+     */
     @Transactional
     override fun addRole(srl: Long, roleSrl: Long, addedBy: UUID) {
-        require(roleRepository.existsBySrlAndUserUUID(srl = roleSrl, uuid = addedBy))
+        require(roleRepository.existsBySrlAndUserUuid(srl = roleSrl, uuid = addedBy))
 
         val endpointEntity: EndpointEntity = endpointRepository.findByIdOrNull(srl)
             ?: throw EntityNotFoundException()
+        require(roleRepository.existsByServerAndUserUuid(server = endpointEntity.server, uuid = addedBy))
+
         val roleEntity: RoleEntity = roleRepository.findByIdOrNull(roleSrl)
             ?: throw EntityNotFoundException()
         val relationEntity = RoleEndpointRelationEntity(role = roleEntity, endpoint = endpointEntity)
@@ -141,12 +155,28 @@ class EndpointServiceImpl(
         roleEndpointRelationRepository.save(relationEntity)
     }
 
+    /**
+     * Removes the association between the specified endpoint and role.
+     *
+     * The removal is allowed only when the user identified by [removedBy] is associated with the role
+     * being removed and has access to the server that owns the endpoint. If the role-endpoint relation
+     * or endpoint cannot be found, the operation fails.
+     *
+     * @param srl the serial identifier of the endpoint from which the role is removed
+     * @param roleSrl the serial identifier of the role to remove from the endpoint
+     * @param removedBy the unique identifier of the user requesting the removal
+     * @throws IllegalArgumentException if the requesting user is not authorized to remove the role
+     * @throws EntityNotFoundException if the role-endpoint relation or endpoint cannot be found
+     */
     @Transactional
     override fun removeRole(srl: Long, roleSrl: Long, removedBy: UUID) {
-        require(roleRepository.existsBySrlAndUserUUID(srl = roleSrl, uuid = removedBy))
+        require(roleRepository.existsBySrlAndUserUuid(srl = roleSrl, uuid = removedBy))
+
         val relationEntity: RoleEndpointRelationEntity = roleEndpointRelationRepository
             .findByRoleSrlAndEndpointSrl(roleSrl = roleSrl, endpointSrl = srl)
             ?: throw EntityNotFoundException()
+        require(roleRepository.existsByServerAndUserUuid(server = relationEntity.endpoint.server, uuid = removedBy))
+
         roleEndpointRelationRepository.delete(relationEntity)
 
         val endpointEntity: EndpointEntity = endpointRepository.findByIdOrNull(srl)

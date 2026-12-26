@@ -35,7 +35,7 @@ class RoleServiceImpl(
 
     @Transactional(readOnly = true)
     override fun findAll(accessedBy: UUID): List<Role> =
-        roleRepository.findAllByUserUUID(uuid = accessedBy).map { Role(role = it) }
+        roleRepository.findAllByUserUuid(uuid = accessedBy).map { Role(role = it) }
 
     @Transactional(readOnly = true)
     override fun findAllByUserSrl(userSrl: Long): List<Role> =

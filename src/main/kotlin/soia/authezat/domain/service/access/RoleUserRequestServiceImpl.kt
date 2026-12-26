@@ -50,7 +50,7 @@ class RoleUserRequestServiceImpl(
         status: RequestStatus,
         accessedBy: UUID,
     ): List<FetchedRoleUserRequest> {
-        val roleEntities: List<RoleEntity> = roleRepository.findAllByUserUUID(accessedBy)
+        val roleEntities: List<RoleEntity> = roleRepository.findAllByUserUuid(accessedBy)
         if (roleEntities.isEmpty()) {
             return emptyList()
         }
@@ -63,7 +63,7 @@ class RoleUserRequestServiceImpl(
     override fun accept(srl: Long, acceptedBy: UUID) {
         val requestEntity = roleUserRequestRepository.findByIdOrNull(srl)
             ?: throw EntityNotFoundException()
-        require(roleRepository.existsBySrlAndUserUUID(srl = requestEntity.role.srl, uuid = acceptedBy))
+        require(roleRepository.existsBySrlAndUserUuid(srl = requestEntity.role.srl, uuid = acceptedBy))
 
         val roleUserRelationEntity = RoleUserRelationEntity(role = requestEntity.role, user = requestEntity.user)
         roleUserRelationRepository.save(roleUserRelationEntity)
@@ -74,7 +74,7 @@ class RoleUserRequestServiceImpl(
     override fun reject(srl: Long, reason: String, rejectedBy: UUID) {
         val requestEntity = roleUserRequestRepository.findByIdOrNull(srl)
             ?: throw EntityNotFoundException()
-        require(roleRepository.existsBySrlAndUserUUID(srl = requestEntity.role.srl, uuid = rejectedBy))
+        require(roleRepository.existsBySrlAndUserUuid(srl = requestEntity.role.srl, uuid = rejectedBy))
 
         requestEntity.reject(reason)
     }
@@ -83,7 +83,7 @@ class RoleUserRequestServiceImpl(
     override fun delete(srl: Long, deletedBy: UUID) {
         val requestEntity = roleUserRequestRepository.findByIdOrNull(srl)
             ?: throw EntityNotFoundException()
-        require(roleRepository.existsBySrlAndUserUUID(srl = requestEntity.role.srl, uuid = deletedBy))
+        require(roleRepository.existsBySrlAndUserUuid(srl = requestEntity.role.srl, uuid = deletedBy))
         require(requestEntity.status != RequestStatus.APPROVE) { "can't delete request which is already approved" }
 
         roleUserRequestRepository.delete(requestEntity)
