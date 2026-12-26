@@ -61,10 +61,63 @@ kotlin {
     }
 }
 
+tasks.named("jar") {
+    enabled = false
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
 }
 
-tasks.named("jar") {
-    enabled = false
+tasks.test {
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+val coverageExcludePaths = listOf(
+    "**/*Application*",
+    "**/infra/configuration/**/*Configuration.class",
+    "**/infra/database/**",
+    "**/app/controller/**",
+    "**/domain/service/**/values/**"
+)
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required = false
+        csv.required = false
+        html.outputLocation = layout.buildDirectory.dir("jacocoHtml")
+    }
+    finalizedBy(tasks.jacocoTestCoverageVerification)
+}
+
+tasks.withType<JacocoReport> {
+    afterEvaluate {
+        classDirectories.setFrom(classDirectories.files.map {
+            fileTree(it) {
+                exclude(coverageExcludePaths)
+            }
+        })
+    }
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.jacocoTestReport)
+    violationRules {
+        rule {
+            limit {
+                minimum = "0.8".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.withType<JacocoCoverageVerification> {
+    afterEvaluate {
+        classDirectories.setFrom(classDirectories.files.map {
+            fileTree(it) {
+                exclude(coverageExcludePaths)
+            }
+        })
+    }
 }
