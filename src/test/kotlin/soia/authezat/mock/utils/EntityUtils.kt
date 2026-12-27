@@ -2,7 +2,7 @@ package soia.authezat.mock.utils
 
 import soia.authezat.infra.database.dolphin.base.BaseEntity
 import soia.authezat.infra.database.dolphin.base.Entity
-import soia.authezat.infra.database.dolphin.base.ImmutableBaseEntity
+import soia.authezat.infra.database.dolphin.base.ImmutableEntity
 import java.lang.reflect.Field
 import java.time.LocalDateTime
 import java.util.*
@@ -10,7 +10,7 @@ import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.jvm.javaField
 
-fun <T : ImmutableBaseEntity> T.commit(
+fun <T : ImmutableEntity> T.commit(
     createdBy: UUID = UUID.randomUUID(),
     createdAt: LocalDateTime = LocalDateTime.now()
 ): T {
