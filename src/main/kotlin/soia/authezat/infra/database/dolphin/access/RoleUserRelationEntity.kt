@@ -5,7 +5,7 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import soia.authezat.infra.database.dolphin.account.UserEntity
-import soia.authezat.infra.database.dolphin.base.ImmutableBaseEntity
+import soia.authezat.infra.database.dolphin.base.ImmutableEntity
 
 
 @Entity
@@ -19,4 +19,4 @@ class RoleUserRelationEntity(
     @ManyToOne(optional = false)
     var user: UserEntity,
 ) :
-    ImmutableBaseEntity()
+    ImmutableEntity()

@@ -8,7 +8,7 @@ import java.util.UUID
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener::class)
-abstract class ImmutableBaseEntity(
+abstract class ImmutableEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     override val srl: Long = Long.MIN_VALUE
