@@ -37,6 +37,7 @@ class ServerServiceImplTest(
     @param:Mock private val roleRepository: RoleRepository,
     @param:Mock private val roleServerRelationRepository: RoleServerRelationRepository,
     @param:Mock private val roleUserRelationRepository: RoleUserRelationRepository,
+    @param:Mock private val securityService: SecurityService,
 ) {
 
     @Test
@@ -148,7 +149,8 @@ class ServerServiceImplTest(
         userRepository = userRepository,
         roleRepository = roleRepository,
         roleServerRelationRepository = roleServerRelationRepository,
-        roleUserRelationRepository = roleUserRelationRepository
+        roleUserRelationRepository = roleUserRelationRepository,
+        securityService = securityService
     )
 
     private val userEntities = listOf(
