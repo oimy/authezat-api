@@ -6,7 +6,7 @@ import jakarta.persistence.MappedSuperclass
 import soia.authezat.infra.database.dolphin.base.enums.RequestStatus
 
 @MappedSuperclass
-abstract class RequestBaseEntity(
+abstract class RequestEntity(
     @Enumerated(value = EnumType.STRING)
     var status: RequestStatus = RequestStatus.PENDING,
 
