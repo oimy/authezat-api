@@ -3,10 +3,7 @@ package soia.authezat.app.controller.server
 import io.swagger.v3.oas.annotations.Operation
 import org.springframework.web.bind.annotation.*
 import soia.authezat.app.controller.access.payloads.RolePayload
-import soia.authezat.app.controller.server.payloads.EndpointPayload
-import soia.authezat.app.controller.server.payloads.EndpointSavePayload
-import soia.authezat.app.controller.server.payloads.ServerPayload
-import soia.authezat.app.controller.server.payloads.ServerSavePayload
+import soia.authezat.app.controller.server.payloads.*
 import soia.authezat.domain.service.server.EndpointService
 import soia.authezat.domain.service.server.ServerService
 import soia.authezat.infra.database.auditor.annotations.Audited
@@ -31,6 +28,21 @@ class ServerController(
             createdBy = createdBy
         )
 
+    @PatchMapping("/{serverSrl}")
+    @Audited
+    fun modify(
+        @PathVariable("serverSrl") srl: Long,
+        @RequestBody serverModify: ServerModifyPayload,
+        @AuditedBy modifiedBy: UUID,
+    ) {
+        serverService.modify(
+            srl = srl,
+            url = serverModify.url,
+            version = serverModify.version,
+            modifiedBy = modifiedBy
+        )
+    }
+
     @Operation(summary = "find all servers in detail", description = "find all servers registered in the system")
     @GetMapping("/all")
     fun findAll(): List<ServerPayload> =
@@ -53,7 +65,10 @@ class ServerController(
     ) =
         endpointService.saveAll(serverSrl = serverSrl, endpointSaves = endpointSaves, createdBy = createdBy)
 
-    @Operation(summary = "find endpoints by server", description = "find all endpoints of a server accessible by current user")
+    @Operation(
+        summary = "find endpoints by server",
+        description = "find all endpoints of a server accessible by current user"
+    )
     @GetMapping("/{serverSrl}/endpoints")
     @Audited
     fun findAllEndpointsByServerSrlAndAccessedBy(

@@ -5,6 +5,7 @@
 # Local files
 .request/
 .kubernetes/
+docs/
 
 # Gradle
 .gradle

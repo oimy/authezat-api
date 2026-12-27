@@ -3,7 +3,7 @@ package soia.authezat.infra.database.dolphin.access
 import jakarta.persistence.*
 import soia.authezat.infra.database.dolphin.access.enums.RoleUserAccessType
 import soia.authezat.infra.database.dolphin.account.UserEntity
-import soia.authezat.infra.database.dolphin.base.RequestBaseEntity
+import soia.authezat.infra.database.dolphin.base.RequestEntity
 
 @Entity
 @Table(name = "role_user_request")
@@ -21,4 +21,4 @@ class RoleUserRequestEntity(
 
     var content: String,
 ) :
-    RequestBaseEntity()
+    RequestEntity()
