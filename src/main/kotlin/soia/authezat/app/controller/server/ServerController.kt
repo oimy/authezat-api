@@ -32,9 +32,15 @@ class ServerController(
     @Audited
     fun modify(
         @PathVariable("serverSrl") srl: Long,
-        @RequestBody serverModify: ServerModifyPayload, @AuditedBy modifiedBy: UUID,
+        @RequestBody serverModify: ServerModifyPayload,
+        @AuditedBy modifiedBy: UUID,
     ) {
-        serverService.modify(srl = srl, url = serverModify.url, version = serverModify.version, modifiedBy = modifiedBy)
+        serverService.modify(
+            srl = srl,
+            url = serverModify.url,
+            version = serverModify.version,
+            modifiedBy = modifiedBy
+        )
     }
 
     @Operation(summary = "find all servers in detail", description = "find all servers registered in the system")
